@@ -34,3 +34,124 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+
+src/
+├── app/
+│   ├── (auth)/
+│   │   ├── authentication/
+│   │   │   └── [[...authentication]]
+│   │   │       └── page.tsx
+│   │   └── layout.tsx
+│   │
+│   ├── (main)/
+│   │   ├── layout.tsx
+│   │   └── page.tsx                  # Home feed
+│   │
+│   ├── [username]/
+│   │   ├── page.tsx                  # User profile
+│   │   └── loading.tsx
+│   │
+│   ├── p/
+│   │   └── [postId]/
+│   │       └── page.tsx              # Individual post / SEO
+│   │
+│   ├── explore/
+│   │   └── page.tsx
+│   │
+│   ├── messages/
+│   │   └── page.tsx
+│   │
+│   ├── notifications/
+│   │   └── page.tsx
+│   │
+│   ├── search/
+│   │   └── page.tsx
+│   │
+│   ├── settings/
+│   │   └── page.tsx
+│   │
+│   ├── api/
+│   │   ├── webhooks/   
+│   │   │   └── clerk/
+│   │   │       └── route.ts
+│   │   ├── feed/
+│   │   │   └── route.ts
+│   │   ├── upload/
+│   │   │   └── route.ts
+│   │   ├── posts/
+│   │   │   └── route.ts
+│   │   └── users/
+│   │       └── route.ts
+│   │
+│   ├── layout.tsx
+│   ├── globals.css
+│   └── not-found.tsx
+│
+├── components/
+│   ├── ui/                           # Reusable UI primitives
+│   ├── layout/
+│   │   ├── Navbar.tsx
+│   │   ├── Sidebar.tsx
+│   │   └── MobileNavigation.tsx
+│   └── providers/
+│       └── ThemeProviders.tsx
+│
+├── features/
+│   ├── auth/
+│   │   ├── components/
+│   │   └── actions/
+│   │       └── auth.action.ts 
+│   │
+│   ├── feed/
+│   │   ├── components/
+│   │   │   ├── Feed.tsx
+│   │   │   └── FeedSkeleton.tsx
+│   │   └── hooks/
+│   │       └── useFeed.ts
+│   │
+│   ├── posts/
+│   │   ├── components/
+│   │   │   ├── PostCard.tsx
+│   │   │   ├── PostActions.tsx
+│   │   │   ├── CreatePost.tsx
+│   │   │   └── PostComments.tsx
+│   │   ├── hooks/
+│   │   ├── actions/
+│   │   │   └── post.acrion.ts
+│   │   └── schemas/
+│   │
+│   ├── profile/
+│   │   ├── components/
+│   │   ├── hooks/
+│   │   └── actions/
+│   │
+│   ├── messaging/
+│   │   ├── components/
+│   │   ├── hooks/
+│   │   └── socket/
+│   │
+│   ├── notifications/
+│   │   ├── components/
+│   │   └── hooks/
+│   │
+│   └── explore/
+│       ├── components/
+│       └── hooks/
+│
+├── lib/
+│   ├── db/
+│   │   └── prisma.ts
+│   ├── auth/
+│   │   └── auth.ts
+│   ├── cloudinary/
+│   │   └── cloudinary.ts
+│   ├── socket/
+│   ├── validations/
+│   ├── utils.ts
+│   └── constants.ts
+│
+├── hooks/
+├── types/
+├── config/
+└── proxy.ts
