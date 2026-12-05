@@ -12,7 +12,7 @@ import { Loader2Icon } from "lucide-react";
 
 type Visibility = "PUBLIC" | "FOLLOWERS";
 
-function CreatePost() {
+function CreatePost({ onPosted }: { onPosted?: () => void }) {
   const router = useRouter();
   const [content, setContent] = useState("");
   const [imageUrl, setImageUrl] = useState("");
@@ -38,6 +38,8 @@ function CreatePost() {
       setShowImageUpload(false);
 
       toast.success("Post created");
+
+      onPosted?.();
       router.refresh();
     } catch (error) {
       console.error("Failed to create post:", error);
