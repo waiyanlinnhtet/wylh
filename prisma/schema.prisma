@@ -41,10 +41,13 @@ model Post {
   image         String?
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
+  visibility    PostVisibility @default(PUBLIC)
   comments      Comment[]
   likes         Like[]
   notifications Notification[]
   author        User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([visibility, createdAt])
 }
 
 model Comment {
@@ -98,6 +101,11 @@ model Notification {
   user      User             @relation("userNotifications", fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+}
+
+enum PostVisibility {
+  PUBLIC
+  FOLLOWERS
 }
 
 enum NotificationType {

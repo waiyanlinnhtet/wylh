@@ -8,7 +8,9 @@ const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", 12);
 
 function validatePassword(pw: string) {
     if (pw.length < 8) return "Use at lease 8 characters.";
+
     if (Buffer.byteLength(pw) > 72) return "Password is too long (max 72 bytes).";
+    
     if (!/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return "Include a letter and a number.";
     return null;
 }
@@ -17,7 +19,6 @@ function validatePassword(pw: string) {
 // Create-only: it can never overwrite an existing password.
 export async function setInitialPassword(password: string) {
     const { userId } = await auth();
-    console.log("[setInitialPassword] userId:", userId);
 
     if (!userId) return { ok: false as const, error: "Not signed in." };
 

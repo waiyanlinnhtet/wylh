@@ -17,7 +17,7 @@ import { formatDistanceToNow } from "date-fns";
 import PostOption from "./PostOption";
 import Image from "next/image";
 import { Button } from "../button";
-import { Loader2Icon } from "lucide-react";
+import { Loader2Icon, Users } from "lucide-react";
 import { Textarea } from "../textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../dialog";
 
@@ -41,9 +41,7 @@ function PostCard({ post, dbUserId }: { post: Post; dbUserId: string | null }) {
 
   const [optimisticLikes, setOptmisticLikes] = useState(post._count.likes);
 
-  const [hasLiked, setHasLiked] = useState(
-    post.likes.some((like) => like.userId === dbUserId),
-  );
+  const [hasLiked, setHasLiked] = useState(post.likedByMe);
 
   const handleLike = async () => {
     if (isLiking || !dbUserId) return;
@@ -57,7 +55,8 @@ function PostCard({ post, dbUserId }: { post: Post; dbUserId: string | null }) {
       setHasLiked(!previousLiked);
       setOptmisticLikes(previousLikes + (previousLiked ? -1 : 1));
 
-      await toggleLike(post.id);
+      const result = await toggleLike(post.id);
+      if (!result?.success) throw new Error(result?.error || "Like failed");
     } catch (error) {
       setHasLiked(previousLiked);
       setOptmisticLikes(previousLikes);
@@ -155,21 +154,41 @@ function PostCard({ post, dbUserId }: { post: Post; dbUserId: string | null }) {
               <span>•</span>
 
               <span>{formatDistanceToNow(new Date(post.createdAt))} ago</span>
+
+              {post.visibility === "FOLLOWERS" && (
+                <>
+                  <span>•</span>
+                  <span 
+                    className="inline-flex items-center gap-1"
+                    title="Visible to followers only"
+                    aria-label="Followers only"
+                  >
+                    <Users className="size-3" />
+                  </span>
+                </>
+              )}
             </div>
           </div>
 
           {/* check current user = post author */}
           {dbUserId === author.id && (
             <div className="shrink-0">
-              <PostOption />
+              <PostOption 
+                postId={post.id}
+                visibility={post.visibility}
+                isDeleting={isDeleting}
+                onDelete={handleDeletePost}
+              />
             </div>
           )}
         </div>
 
         {/* post content */}
-        <p className="mt-4 mb-3 text-sm leading-relaxed whitespace-pre-wrap wrap-break-word">
-          {post.content}
-        </p>
+        {post.content && (
+          <p className="mt-4 mb-3 text-sm leading-relaxed whitespace-pre-wrap wrap-break-word">
+            {post.content}
+          </p>
+        )}
 
         {/* post image */}
         {post.image && (
@@ -251,8 +270,8 @@ function PostCard({ post, dbUserId }: { post: Post; dbUserId: string | null }) {
             </Button>
 
             <span className="text-sm text-muted-foreground">
-              {post.comments.length}{" "}
-              {post.comments.length === 1 ? "comment" : "comments"}
+              {post._count.comments}{" "}
+              {post._count.comments === 1 ? "comment" : "comments"}
             </span>
           </div>
         </div>
@@ -387,6 +406,11 @@ function PostCard({ post, dbUserId }: { post: Post; dbUserId: string | null }) {
 
                       {like.userId === dbUserId && (
                         <span className="text-xs text-primary">You</span>
+                      )}
+                      {post._count.likes > post.likes.length && (
+                        <p className="py-2 text-center text-xs text-muted-foreground">
+                          and {post._count.likes - post.likes.length} more
+                        </p>
                       )}
                     </div>
                   ))
