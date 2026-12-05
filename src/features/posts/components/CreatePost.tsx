@@ -1,6 +1,5 @@
 "use client";
 
-
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createPost } from "../actions/post.action";
@@ -11,45 +10,49 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Loader2Icon } from "lucide-react";
 
+type Visibility = "PUBLIC" | "FOLLOWERS";
 
 function CreatePost() {
-    const router = useRouter();
-    const [content, setContent] = useState("");
-    const [imageUrl, setImageUrl] = useState("");
-    const [isPosting, setIsPosting] = useState(false);
-    const [showImageUpload, setShowImageUpload] = useState(false);
+  const router = useRouter();
+  const [content, setContent] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
+  const [isPosting, setIsPosting] = useState(false);
+  const [showImageUpload, setShowImageUpload] = useState(false);
+  const [visibility] = useState<Visibility>("PUBLIC");
 
-    const handleSubmit = async () => {
-        if (!content.trim() && !imageUrl) return;
+  const handleSubmit = async () => {
+    if ((!content.trim() && !imageUrl) || isPosting) return;
 
-        setIsPosting(true);
+    setIsPosting(true);
 
-        try {
-            const result = await createPost(content, imageUrl);
-            if (result?.success) {
-                setContent("");
-                setImageUrl("");
-                setShowImageUpload(false);
+    try {
+      const result = await createPost(content, imageUrl, visibility);
 
-                toast.success("Post created success");
+      if (!result.success) {
+        toast.error(result.error || "Failed to create post");
+        return;
+      }
 
-                router.push("/")
-                router.refresh();
-            }
-        } catch (error) {
-            console.error("Failed to create post:", error);
+      setContent("");
+      setImageUrl("");
+      setShowImageUpload(false);
 
-            toast.error("Failed to create post");
-        } finally {
-            setIsPosting(false);
-        }
-    };
+      toast.success("Post created");
+      router.refresh();
+    } catch (error) {
+      console.error("Failed to create post:", error);
+      toast.error("Failed to create post");
+    } finally {
+      setIsPosting(false);
+    }
+  };
 
   return (
     <Card className="mb-4">
       <CardContent className="pt-1">
         <div className="space-y-2">
           <p className="font-bold">Create new post</p>
+
           <div className="flex space-x-4">
             <Textarea
               placeholder="What's on your mind..."
@@ -57,60 +60,56 @@ function CreatePost() {
               value={content}
               onChange={(e) => setContent(e.target.value)}
               disabled={isPosting}
+              maxLength={2000}
             />
           </div>
 
           {/* to do image */}
 
           <div className="flex items-center justify-between border-t pt-2">
-            <div className="flex space-x-2 ml-4">
-                <Button
-                    type="button"
-                    variant={"ghost"}
-                    size="icon"
-                    className="rounded-full"
-                    onClick={() => setShowImageUpload(!showImageUpload)}
-                    disabled={isPosting}
-                    aria-label="Toggle image upload"
-                >
-                    <Image 
-                        src={"/gallery.svg"}
-                        alt=""
-                        width={35}
-                        height={35}
-                        className="dark:invert"
-                    />
-                </Button>
+            <div className="ml-4 flex items-center space-x-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="rounded-full"
+                onClick={() => setShowImageUpload(!showImageUpload)}
+                disabled={isPosting}
+                aria-label="Toggle image upload"
+              >
+                <Image
+                  src={"/gallery.svg"}
+                  alt=""
+                  width={35}
+                  height={35}
+                  className="dark:invert"
+                />
+              </Button>
+              
             </div>
 
             <div className="mr-4">
-            <Button
+              <Button
                 type="button"
-                variant={"ghost"}
+                variant="ghost"
                 size="icon"
-                className="flex items-center"
                 onClick={handleSubmit}
                 disabled={(!content.trim() && !imageUrl) || isPosting}
-            >
+                aria-label="Post"
+              >
                 {isPosting ? (
-                    <>
-                        <Loader2Icon className="size-4 mr-2 animate-spin" />
-                        Posting...
-                    </>
+                  <Loader2Icon className="size-5 animate-spin" />
                 ) : (
-                    <>
-                        <Image
-                            src={"/plane.svg"}
-                            alt=""
-                            width={35}
-                            height={35}
-                            className="dark:invert"
-                        />
-                    </>
+                  <Image
+                    src={"/plane.svg"}
+                    alt=""
+                    width={35}
+                    height={35}
+                    className="dark:invert"
+                  />
                 )}
-            </Button>
+              </Button>
             </div>
-
           </div>
         </div>
       </CardContent>
@@ -118,4 +117,4 @@ function CreatePost() {
   );
 }
 
-export default CreatePost
+export default CreatePost;
