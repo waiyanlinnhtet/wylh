@@ -10,16 +10,21 @@ import { SignInButton, useUser } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
-import { Card, CardContent } from "../card";
+import { Card, CardContent } from "@/components/ui/card";
 import Link from "next/link";
-import { Avatar, AvatarImage } from "../avatar";
+import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { formatDistanceToNow } from "date-fns";
 import PostOption from "./PostOption";
 import Image from "next/image";
-import { Button } from "../button";
+import { Button } from "@/components/ui/button";
 import { Loader2Icon, Users } from "lucide-react";
-import { Textarea } from "../textarea";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../dialog";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 type Posts = Awaited<ReturnType<typeof getPosts>>;
 type Post = Posts[number];
@@ -108,7 +113,7 @@ function PostCard({ post, dbUserId }: { post: Post; dbUserId: string | null }) {
         throw new Error(result.error || "Delete failed");
       }
 
-      toast.success("Post delected");
+      toast.success("Post deleted");
 
       router.refresh();
     } catch (error) {
@@ -158,7 +163,7 @@ function PostCard({ post, dbUserId }: { post: Post; dbUserId: string | null }) {
               {post.visibility === "FOLLOWERS" && (
                 <>
                   <span>•</span>
-                  <span 
+                  <span
                     className="inline-flex items-center gap-1"
                     title="Visible to followers only"
                     aria-label="Followers only"
@@ -173,7 +178,7 @@ function PostCard({ post, dbUserId }: { post: Post; dbUserId: string | null }) {
           {/* check current user = post author */}
           {dbUserId === author.id && (
             <div className="shrink-0">
-              <PostOption 
+              <PostOption
                 postId={post.id}
                 visibility={post.visibility}
                 isDeleting={isDeleting}
@@ -192,14 +197,14 @@ function PostCard({ post, dbUserId }: { post: Post; dbUserId: string | null }) {
 
         {/* post image */}
         {post.image && (
-          <div className="relative mt-3 overflow-hidden rounded-xl border bg-muted">
+          <div className="relative mt-3 overflow-hidden rounded-xl bg-muted">
             <Image
               src={post.image}
               alt="Post image"
               width={1200}
               height={800}
               sizes="(max-width: 640px) 100vw, 600px"
-              className="h-auto max-w-125 w-full object-contain"
+              className="h-auto max-h-125 w-full object-contain"
             />
           </div>
         )}

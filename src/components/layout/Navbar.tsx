@@ -1,8 +1,7 @@
-import { syncUser } from "@/lib/auth/auth";
-import { currentUser } from "@clerk/nextjs/server";
-import { Pacifico } from "next/font/google"
 import ThemeSwitcherButton from "./ThemeSwitcherButton";
 import DesktopNavbar from "./DesktopNavbar";
+import { Pacifico } from "next/font/google";
+
 
 
 const pacifico = Pacifico({
@@ -10,14 +9,11 @@ const pacifico = Pacifico({
     weight: "400",
 });
 
-async function Navbar() {
-    const user = await currentUser();
-    
-    if (user) await syncUser();
+function Navbar() {    
 
   return (
     <>
-      <nav className="sticky top-0 z-50 w-full bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60">
+      <nav className="md:sticky top-0 z-50 w-full bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60">
         <div className="mx-auto max-w-7xl px-4">
             <div className="flex h-16 items-center justify-between">
                 <div className="flex items-center">
@@ -29,7 +25,7 @@ async function Navbar() {
                 <div className="flex items-center gap-2">
                     <ThemeSwitcherButton />
 
-                    <DesktopNavbar />
+                    <DesktopNavbar />              
                 </div>
             </div>
         </div>
@@ -38,4 +34,4 @@ async function Navbar() {
   )
 }
 
-export default Navbar
+export default Navbar;

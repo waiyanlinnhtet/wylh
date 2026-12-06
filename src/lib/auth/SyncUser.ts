@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "../db/prisma";
+import { RESERVED_USERNAMES } from "../constants";
 
 
 export type ClerkProfile = {
@@ -23,7 +24,7 @@ async function generateUsername(preferred:string, clerkId: string, ownUserId?: s
             select: { id: true },
         });
 
-        if (!conflict) return username;
+        if (!conflict && !RESERVED_USERNAMES.has(username)) return username;
         username = `${base}_${i}`;
         
     }

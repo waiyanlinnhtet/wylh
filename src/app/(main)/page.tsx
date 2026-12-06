@@ -1,8 +1,9 @@
-import Navbar from "@/components/ui/layout/Navbar";
-import PostCard from "@/components/ui/layout/PostCard";
+import MobileNavbar from "@/components/layout/MobileNavbar";
+import Navbar from "@/components/layout/Navbar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getPosts } from "@/features/posts/actions/post.action";
 import MobileCreatePost from "@/features/posts/components/MobileCreatePost";
+import PostCard from "@/features/posts/components/PostCard";
 import { syncUser } from "@/lib/auth/auth";
 import { Loader2Icon } from "lucide-react";
 import { redirect } from "next/navigation";
@@ -41,7 +42,12 @@ async function HomeContent() {
         </aside>
         
       </div>
-      <MobileCreatePost />
+
+      <div className="hidden md:block">
+        <MobileCreatePost />
+      </div>
+      
+      <MobileNavbar />
     </div>
   );
 }

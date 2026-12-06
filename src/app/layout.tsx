@@ -5,6 +5,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { Suspense } from "react";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ToasterProvider } from "@/components/providers/ToasterProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             >
             {children}
           </Suspense>
+          <ToasterProvider />
           </ThemeProvider>
         </ClerkProvider>
       </body>

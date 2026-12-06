@@ -2,14 +2,26 @@
 
 import { updatePostVisibility } from "@/features/posts/actions/post.action";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { startTransition, useOptimistic, useState } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import toast from "react-hot-toast";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../dropdown-menu";
-import { Button } from "../button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
 import { Globe, Loader2Icon, Trash2, Users } from "lucide-react";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "../alert-dialog";
-
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 type Visibility = "PUBLIC" | "FOLLOWERS";
 
@@ -26,36 +38,32 @@ function PostOption({
   isDeleting,
   onDelete,
 }: PostOptionProps) {
-  const router = useRouter();
-  const [current, setOptmisticVisibility] = useOptimistic(visibility);
-  const [isSaving, setIsSaving] = useState(false);
+  const [current, setOptimisticVisibility] = useOptimistic(visibility);
+  const [isSaving, startTransition] = useTransition();
   const [deleteOpen, setDeleteOpen] = useState(false);
 
-  const toggleVisibility = async () => {
+  const toggleVisibility = () => {
     if (isSaving) return;
-    
+
     const next: Visibility = current === "PUBLIC" ? "FOLLOWERS" : "PUBLIC";
 
     startTransition(async () => {
-      setOptmisticVisibility(next);
-    })
+      setOptimisticVisibility(next);
+      try {
+        const res = await updatePostVisibility(postId, next);
+        if (!res.success) throw new Error(res.error);
 
-    try {
-      const res = await updatePostVisibility(postId, next);
-
-      if (!res.success) throw new Error(res.error);
-
-      toast.success(next === "PUBLIC" ? "Post is now public" : "Post is now followers only");
-
-      router.refresh();
-    } catch (error) {
-
-      toast.error("Couldn't change visibility");
-
-      console.error(error);
-    } finally {
-      setIsSaving(false);
-    }
+        toast.success(
+          next === "PUBLIC"
+            ? "Post is now public"
+            : "Post is now followers only",
+        );
+      } catch (error) {
+        // useOptimistic goes back to the real value when the transition ends.
+        toast.error("Couldn't change visibility");
+        console.error(error);
+      }
+    });
   };
 
   const handleConfirmDelete = async () => {
@@ -91,10 +99,7 @@ function PostOption({
         />
 
         <DropdownMenuContent align="end">
-          <DropdownMenuItem 
-            onClick={toggleVisibility}
-            disabled={isSaving}
-          >
+          <DropdownMenuItem onClick={toggleVisibility} disabled={isSaving}>
             {current === "PUBLIC" ? (
               <>
                 <Users className="size-4" />
@@ -123,7 +128,9 @@ function PostOption({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete post</AlertDialogTitle>
-            <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
+            <AlertDialogDescription>
+              This action cannot be undone.
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>

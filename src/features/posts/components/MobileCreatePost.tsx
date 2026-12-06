@@ -127,13 +127,13 @@ function MobileCreatePost() {
         onClick={onClick}
         style={style}
         size="icon"
-        className="fixed z-40 size-12 flex touch-none select-none items-center justify-center rounded-full"
+        className="fixed z-40 size-14 flex touch-none select-none items-center justify-center rounded-full"
       >
-        <Image src={"/add-circle.svg"} alt="" width={100} height={100} />
+        <Image src={"/add-circle.svg"} alt="" width={100} height={100} className="brightness-0 dark:invert" />
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="lg:min-w-xl min-w-xl">
+        <DialogContent className="w-[calc(100%-2rem)] sm:max-w-xl">
           <DialogHeader>
             <DialogTitle className="sr-only">Create post</DialogTitle>
           </DialogHeader>

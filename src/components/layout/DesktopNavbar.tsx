@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { Button } from "../button";
+import { Button } from "@/components/ui/button";
 import Image from "next/image";
-import { currentUser } from "@clerk/nextjs/server";
 import { UserButton } from "@clerk/nextjs";
+import { getDbUser } from "@/lib/auth/auth";
 
 async function DesktopNavbar() {
-    const user = await currentUser();
+    const user = await getDbUser();
   return (
     <div className="hidden md:flex items-center space-x-4">
       {/* home button */}
@@ -43,7 +43,7 @@ async function DesktopNavbar() {
         variant={"ghost"}
         nativeButton={false}
         className={"flex items-center rounded-2xl gap-1"}
-        render={<Link href={`/profile/${user?.username ?? user?.emailAddresses[0].emailAddress.split("@")[0]}`} />}
+        render={<Link href={user ? `/profile/${user.username}` : "/"} />}
         >
             <Image
             src={"/user.svg"}

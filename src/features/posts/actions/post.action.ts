@@ -50,12 +50,20 @@ export async function createPost(
       };
     }
 
-    if (img && !img.startsWith("https://res.cloudinary.com/")) {
+    const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+    if (
+      img &&
+      (!cloudName ||
+        img.length > 500 ||
+        !img.startsWith(
+          `https://res.cloudinary.com/${cloudName}/image/upload/`,
+        ))
+    ) {
       return { success: false as const, error: "Invalid image" };
     }
 
     const post = await prisma.post.create({
-      data: { content: text || null, image: img, authorId: userId },
+      data: { content: text || null, image: img, authorId: userId, visibility },
     });
 
     revalidatePath("/"); // cache for the home page
@@ -103,6 +111,7 @@ export async function getPosts(viewerId: string, cursor?: string) {
                 in: posts.map((p) => p.id),
               },
             },
+            select: { postId: true },
           })
         : [];
     const likedIds = new Set(liked.map((l) => l.postId));
