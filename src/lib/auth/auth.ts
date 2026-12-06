@@ -1,6 +1,9 @@
 import "server-only";
-import { currentUser } from "@clerk/nextjs/server";
+
+import { auth, currentUser } from "@clerk/nextjs/server";
 import { upsertUserFromClerk } from "./SyncUser";
+import { prisma } from "../db/prisma";
+import { cache } from "react";
 
 
 export async function syncUser() {
@@ -21,8 +24,22 @@ export async function syncUser() {
   });
 }
 
+export const getDbUser = cache(async () => {
+  const { userId } = await auth();
+  if (!userId) return null;
+
+  const user = await prisma.user.findUnique({
+    where: { clerkId: userId },
+    select: { id: true, username: true },
+  });
+  if (user) return user;
+
+  const synced = await syncUser();
+  return synced ? { id: synced.id, username: synced.username } : null;
+});
+
 export async function getDbUserId() {
-  return (await syncUser())?.id ?? null;
+  return (await getDbUser())?.id ?? null;
 }
 
 export async function getCurrentUser() {

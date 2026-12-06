@@ -15,6 +15,7 @@ type Mode = "signin" | "signup";
 
 function AuthForm() {
     const router = useRouter();
+
     const { isLoaded: signInLoaded, signIn, setActive: setSignInActive } = useSignIn();
     const { isLoaded: signUpLoaded, signUp, setActive: setSignUpActive } = useSignUp();
 
@@ -60,7 +61,7 @@ function AuthForm() {
 
     async function handleSignUp() {
         if (!signUpLoaded) return;
-        if (password.length < 8) return setError("Use at lease 8 characters.");
+        if (password.length < 8) return setError("Use at least 8 characters.");
         if (password !== confirm) return setError("Password don't match.");
 
         // No password sent to clerk; it only verifies the email.
@@ -215,7 +216,11 @@ function AuthForm() {
         {/* Required by Clerk's bot protection on sign-up */}
         {mode === "signup" && <div id="clerk-captcha" />}
 
-        <Button type="submit" disabled={loading} className="h-11 w-full bg-blue-700 text-white">
+        <Button 
+            type="submit" 
+            disabled={loading} 
+            className="h-11 w-full bg-blue-700 text-white"
+        >
           {loading && <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />}
           {verifying ? "Verify email" : mode === "signin" ? "Sign in" : "Create account"}
         </Button>

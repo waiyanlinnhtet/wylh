@@ -13,17 +13,17 @@ type clerkUserEvent = {
         first_name?: string | null;
         last_name?: string | null;
         image_url?: string;
-        email_address?: { id: string; email_address: string }[];
+        email_addresses?: { id: string; email_address: string }[];
         primary_email_address_id?: string | null;
     };
 };
 
 export async function POST(req: Request) {
-    const secrect = process.env.CLERK_WEBHOOK_SECRET;
+    const secret = process.env.CLERK_WEBHOOK_SECRET;
 
-    if (!secrect) {
+    if (!secret) {
         return NextResponse.json(
-            { error: "Missing webhook secrect" },
+            { error: "Missing webhook secret" },
             { status: 500 }
         );
     }
@@ -41,7 +41,7 @@ export async function POST(req: Request) {
     let event: clerkUserEvent;
 
     try {
-        const wh = new Webhook(secrect);
+        const wh = new Webhook(secret);
         event = wh.verify(body, svixHeaders) as unknown as clerkUserEvent;
     } catch {
         return NextResponse.json(
@@ -55,10 +55,10 @@ export async function POST(req: Request) {
     try {
         if (type === "user.created" || type === "user.updated") {
             const email = 
-                data.email_address?.find(
+                data.email_addresses?.find(
                     (e) => e.id === data.primary_email_address_id
                 )?.email_address ??
-                data.email_address?.[0]?.email_address;
+                data.email_addresses?.[0]?.email_address;
 
             if (!email) {
                 return NextResponse.json(
